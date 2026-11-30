@@ -255,7 +255,7 @@ local problems = LocaleBlox.Lint.tables(locales)
 ## Working on it
 
 `rokit install`, `lefthook install`, then `sh scripts/run-tests.sh` and
-`luneblox run tests/Mutate --yes`. `CLAUDE.md` holds the rules and the release steps.
+`luneblox run tests/Mutate --yes`. `AGENTS.md` holds the rules and the release steps.
 
 ## Licence
 
