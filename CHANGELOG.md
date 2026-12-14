@@ -3,6 +3,19 @@
 Every release is listed here, newest first. The format follows Keep a Changelog, and versions follow
 semantic versioning.
 
+## 0.4.6 - 2026-12-14
+
+A maintenance release. The package holds the same files of `src/` as 0.4.5: a game that moves to
+it changes a version number.
+
+### Changed
+
+- **The toolchain is at its latest releases**: LuneBlox 0.15.1, luau-lsp 1.71.0, selene 0.33.0,
+  StyLua 2.7.0, lefthook 2.3.2 and pesde 0.7.6+registry.0.2.4. The specs run on LuneBlox 0.15.1,
+  from 0.11.4, and the `@lune` alias in `.luaurc` follows it. Every gate passes on the new pins: the
+  format, lint, strict-mode, file-size, English-only, type, package, spec and mutant checks, with
+  206 of 206 mutants killed. The CI actions were checked and stay at their latest releases.
+
 ## 0.4.5 - 2026-11-06
 
 A maintenance release. The package holds the same files of `src/` as 0.4.4: a game that moves to
