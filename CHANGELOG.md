@@ -3,10 +3,11 @@
 Every release is listed here, newest first. The format follows Keep a Changelog, and versions follow
 semantic versioning.
 
-## 0.4.6 - 2026-12-14
+## 0.4.7 - 2026-12-14
 
 A maintenance release. The package holds the same files of `src/` as 0.4.5: a game that moves to
-it changes a version number.
+it changes a version number. It is 0.4.7 because a 0.4.6 was published to the registry and yanked,
+and a published version cannot be replaced.
 
 ### Changed
 
