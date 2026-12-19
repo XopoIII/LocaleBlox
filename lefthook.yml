@@ -24,6 +24,14 @@ pre-commit:
       run: sh scripts/check-file-size.sh {staged_files}
     english-only:
       run: sh scripts/check-english.sh {staged_files}
+    package:
+      # The built pesde package carries every file of src/, not just the tree the specs read.
+      run: sh scripts/check-package.sh
+    tests:
+      run: sh scripts/run-tests.sh
+    mutants:
+      # Every small slip in a rule must fail the suite (tests/Mutants.luau).
+      run: luneblox run tests/Mutate --yes
 
 pre-push:
   commands:
