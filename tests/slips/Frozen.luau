@@ -18,6 +18,7 @@ for _, name in
 		"Lint",
 		"Locale",
 		"Localize",
+		"Markup",
 		"Names",
 		"Parse",
 		"Plural",

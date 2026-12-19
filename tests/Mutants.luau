@@ -17,6 +17,7 @@ for _, list in
 		require("./slips/Said"),
 		require("./slips/Label"),
 		require("./slips/Parse"),
+		require("./slips/Chinese"),
 		require("./slips/Lint"),
 		require("./slips/Written"),
 		require("./slips/Usage"),

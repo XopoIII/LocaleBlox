@@ -10,6 +10,7 @@ local MODULES: { [string]: any } = {
 	Lint = require("@localeblox/Lint"),
 	Locale = require("@localeblox/Locale"),
 	Localize = require("@localeblox/Localize"),
+	Markup = require("@localeblox/Markup"),
 	Names = require("@localeblox/Names"),
 	Parse = require("@localeblox/Parse"),
 	Plural = require("@localeblox/Plural"),
@@ -24,7 +25,7 @@ local function fields(package: any): { [string]: any }
 	return package
 end
 
-Spec.test("the package holds exactly its twelve modules, the same tables a module path gives", function()
+Spec.test("the package holds exactly its thirteen modules, the same tables a module path gives", function()
 	local package = fields(LocaleBlox)
 	local names: { string } = {}
 	for name, module in package do
@@ -38,6 +39,7 @@ Spec.test("the package holds exactly its twelve modules, the same tables a modul
 		"Lint",
 		"Locale",
 		"Localize",
+		"Markup",
 		"Names",
 		"Parse",
 		"Plural",

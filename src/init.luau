@@ -16,6 +16,7 @@ local Label = require("@self/Label")
 local Lint = require("@self/Lint")
 local Locale = require("@self/Locale")
 local Localize = require("@self/Localize")
+local Markup = require("@self/Markup")
 local Names = require("@self/Names")
 local Parse = require("@self/Parse")
 local Plural = require("@self/Plural")
@@ -35,6 +36,7 @@ export type TextOptions = Text.Options
 export type Reader = Text.Reader
 export type Misfit = Text.Misfit
 export type Parsed = Parse.Locales
+export type LintOptions = Lint.Options
 export type Source = Usage.Source
 export type NameTable = Names.Table
 export type NameTables = Names.Tables
@@ -66,6 +68,8 @@ return table.freeze({
 	Parse = Parse,
 	--- Do the tables agree with each other.
 	Lint = Lint,
+	--- The Roblox rich-text tags of a string: balance and tag names.
+	Markup = Markup,
 	--- Is every string whole and in its own script.
 	Written = Written,
 	--- Do the code and the English table name the same keys.

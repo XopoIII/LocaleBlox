@@ -9,7 +9,7 @@ formats a key into a sentence, makes a noun agree with its number, and checks th
 holds every key with the same placeholders, in its own script. There is no `LocalizationService`,
 no cloud table and nothing to upload.
 
-> **Status: 0.4.7.** Every rule is proven by specs that run on every push, and each of 206 small
+> **Status: 0.5.0.** Every rule is proven by specs that run on every push, and each of 219 small
 > slips in them makes the suite fail (`tests/Mutate.luau`). The whole library is plain Luau and
 > runs on LuneBlox, the Luau version Roblox runs. One game has run on it live since 0.2.0; before
 > each release its own tables and lint are run against the new sources and compared with the old.
@@ -24,7 +24,7 @@ or pin it exactly in `pesde.toml`:
 
 ```toml
 [dependencies]
-LocaleBlox = { name = "xopoiii/localeblox", version = "=0.4.7", target = "roblox" }
+LocaleBlox = { name = "xopoiii/localeblox", version = "=0.5.0", target = "roblox" }
 ```
 
 LocaleBlox has no dependencies. It reads no Roblox service, so the same modules load on the
@@ -208,6 +208,14 @@ Spanish, Portuguese, Italian, Hindi and Filipino have `one` and `other`; every o
 `Keys.of(kind, name, field?)`: `Keys.of("food", "sugar_cube")` is `"foodSugarCube"`, and
 `Keys.of("product", "double_pay", "blurb")` is `"productDoublePayBlurb"`.
 
+### `Markup`
+
+- `Markup.problems(where, text)`: the balance problems of a string's Roblox rich-text tags: an
+  unclosed tag, a close with no open, a close that ends another tag.
+- `Markup.tags(text)`: its opening and void tag names, sorted with repeats.
+- A tag is one of `b`, `i`, `u`, `s`, `font`, `stroke`, `uppercase`, `smallcaps`, `mark`, `br` and
+  `a` between `<` and `>`; anything else between angle brackets is text, and `<br>` is void.
+
 ## The lint
 
 Modules that take text and tables and return a sorted list of problems, each a line a person
@@ -230,21 +238,26 @@ local problems = LocaleBlox.Lint.tables(locales)
   becomes its locale's. `Parse.specifiers(text)` lists a string's `string.format` specifiers: a
   percent, its flags, and a conversion Luau's `string.format` takes (`c d e E f g G i o q s u x X`
   and `*`), which is the pattern `Parse.SPECIFIER`. A lone `%` of plain text is not one.
-- `Lint.tables(locales)`: every English key is in every locale and no locale holds a key English
-  lacks; a translation has English's specifiers in number and order; no empty string; no combining
-  acute accent; no Simplified glyph in `zh-hant` and no Traditional glyph in `zh-hans`; one width
-  of "!" and "?" per Chinese table.
-- `Lint.names(names, ids, ui?, locales?, where?)`: every locale asked for has a table, every
-  table names every id (a missing or empty name would show the id), no two ids share a name in
-  one locale, no name is a word of its own locale's UI, and no table names an id the game does
-  not have. Each name's writing is `Written.one`'s to check.
+- `Lint.tables(locales, options?)`: every English key is in every locale and no locale holds a
+  key English lacks; a translation has English's specifiers in number and order and English's
+  rich-text tags, each as often; no leading or trailing space English lacks; every table is
+  named by a locale of `Locale.ALL`; no empty string; no combining acute accent; no Simplified
+  glyph in `zh-hant` and no Traditional glyph in `zh-hans`; one width of "!" and "?" per Chinese
+  table. `options.identical` names every translation identical to its English ("untranslated?"),
+  off by default.
+- `Lint.names(names, ids, ui?, locales?, where?)`: every locale asked for has a table and is a
+  locale of `Locale.ALL`, every table names every id (a missing or empty name would show the
+  id), no two ids share a name in one locale, no name is a word of its own locale's UI, and no
+  table names an id the game does not have. Each name's writing is `Written.one`'s to check.
 - `Lint.plurals(en, plurals)`: every counted key is in English, every category is CLDR's, every
-  form has English's specifiers, and every set of forms has `other` or `many`.
+  form has English's specifiers and rich-text tags, and every set of forms has `other` or `many`.
 - `Written.check(locales, options?)` and `Written.one(code, where, text, options?)`: valid UTF-8,
-  no U+FFFD, no control character, no combining accent; every locale in its own script; Arabic
-  that starts with an Arabic letter and holds no Latin word. `options.keep` is a list of Lua
-  patterns for Latin a translation keeps on purpose; format specifiers, multipliers ("x2"), "R$",
-  "Robux" and "Roblox" are always kept.
+  no U+FFFD, no control character, no combining accent; no double-encoded text (a character
+  encoded twice, named by its code points); balanced Roblox rich-text tags; every locale in its
+  own script;
+  Arabic that starts with an Arabic letter and holds no Latin word. `options.keep` is a list of
+  Lua patterns for Latin a translation keeps on purpose; format specifiers, multipliers ("x2"),
+  "R$", "Robux" and "Roblox" are always kept.
 - `Usage.check(en, sources, options?)`: `sources` is a list of `{ path, text }`. A string literal
   shaped like a key (a lowercase word, then a capital) whose first word starts some English key
   must be a key, and every English key must appear in a source. The literal may stand in double
