@@ -12,6 +12,9 @@ local HAN = utf8.char(0x86C1)
 local HANGUL = utf8.char(0xAC1C, 0xBBF8)
 local DEVANAGARI = utf8.char(0x91A, 0x940)
 local E_ACUTE = utf8.char(0xE9)
+local DOUBLE_E_ACUTE = utf8.char(0xC3, 0xA9)
+local DOUBLE_DASH = utf8.char(0xE2, 0x20AC, 0x201D)
+local DOUBLE_CYRILLIC = utf8.char(0xD0, 0xBF)
 
 Spec.test("each script in its own table is clean", function()
 	Spec.equal(
@@ -46,8 +49,34 @@ Spec.test("another script in a Latin-script table is found", function()
 	Spec.equal(Written.one("pt-PT", "pt-PT.a", "Feed " .. HAN), { "pt-PT.a: han letters in a Latin-script table" })
 end)
 
-Spec.test("English is checked for encoding only", function()
+Spec.test("English is checked for encoding and markup, not its script", function()
 	Spec.equal(Written.one("en", "en.a", CYRILLIC), {})
+	Spec.equal(Written.one("en", "en.a", "<b>x"), { "en.a: unclosed <b>" })
+end)
+
+Spec.test("rich-text tags are part of a whole string", function()
+	Spec.equal(Written.one("ru", "ru.a", CYRILLIC .. " <b>x</b>"), {})
+	Spec.equal(Written.one("ru", "ru.a", "<b>" .. CYRILLIC), { "ru.a: unclosed <b>" })
+	Spec.equal(Written.one("ru", "ru.a", CYRILLIC .. " </i>"), { "ru.a: </i> closes nothing" })
+end)
+
+Spec.test("text encoded twice is named by its code points", function()
+	Spec.equal(Written.one("en", "en.a", DOUBLE_E_ACUTE), { "en.a: double-encoded text (U+00C3 U+00A9)" })
+	Spec.equal(Written.one("fr", "fr.a", DOUBLE_E_ACUTE), { "fr.a: double-encoded text (U+00C3 U+00A9)" })
+	Spec.equal(Written.one("en", "en.a", DOUBLE_DASH), {
+		"en.a: double-encoded text (U+00E2 U+20AC U+201D)",
+	})
+	Spec.equal(Written.one("en", "en.a", DOUBLE_CYRILLIC), {
+		"en.a: double-encoded text (U+00D0 U+00BF)",
+	})
+end)
+
+Spec.test("a normal letter, a lone high character and broken bytes are not double encoding", function()
+	Spec.equal(Written.one("fr", "fr.a", E_ACUTE), {})
+	Spec.equal(Written.one("fr", "fr.a", "Ferm" .. E_ACUTE), {})
+	Spec.equal(Written.one("en", "en.a", utf8.char(0xC3)), {})
+	Spec.equal(Written.one("en", "en.a", utf8.char(0xC3, 0x20)), {})
+	Spec.equal(Written.one("en", "en.a", utf8.char(0xC3, 0xC0)), {}, "the bytes are not one UTF-8 character")
 end)
 
 Spec.test("a string with no letters is clean anywhere", function()

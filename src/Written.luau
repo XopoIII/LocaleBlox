@@ -2,6 +2,8 @@
 --- Is every string whole, and written in its own script? Returns the problems found, sorted.
 ---
 --- - encoding: valid UTF-8, no U+FFFD, no control character, no combining accent;
+--- - double encoding: text that was encoded twice, the sequence named by its code points;
+--- - rich text: the balance of Roblox rich-text tags (`<b>`, `<font>`, `<br>` and the rest);
 --- - script: Russian and Ukrainian are Cyrillic, Arabic Arabic, Hindi Devanagari, Thai Thai,
 ---   Japanese kana or kanji, Korean Hangul, Chinese Han, and a Latin-script table carries no other
 ---   script, so an untranslated or cross-pasted string shows up;
@@ -9,6 +11,7 @@
 ---
 --- Latin kept on purpose in every language is named by the game as `keep` patterns; format
 --- specifiers, multipliers ("x2"), "R$", "Robux" and "Roblox" are always kept.
+local Markup = require("./Markup")
 local Parse = require("./Parse")
 
 local Written = {}
@@ -77,6 +80,99 @@ local function letters(text: string, keep: { string }): { string }
 	return out
 end
 
+-- The Windows-1252 characters of bytes 0x80 to 0x9F, the bytes a double-encoded UTF-8 sequence
+-- shows up as. Bytes 0xA0 to 0xFF are their own code points.
+local CP1252: { [number]: number } = {
+	[0x80] = 0x20AC,
+	[0x82] = 0x201A,
+	[0x83] = 0x0192,
+	[0x84] = 0x201E,
+	[0x85] = 0x2026,
+	[0x86] = 0x2020,
+	[0x87] = 0x2021,
+	[0x88] = 0x02C6,
+	[0x89] = 0x2030,
+	[0x8A] = 0x0160,
+	[0x8B] = 0x2039,
+	[0x8C] = 0x0152,
+	[0x8E] = 0x017D,
+	[0x91] = 0x2018,
+	[0x92] = 0x2019,
+	[0x93] = 0x201C,
+	[0x94] = 0x201D,
+	[0x95] = 0x2022,
+	[0x96] = 0x2013,
+	[0x97] = 0x2014,
+	[0x98] = 0x02DC,
+	[0x99] = 0x2122,
+	[0x9A] = 0x0161,
+	[0x9B] = 0x203A,
+	[0x9C] = 0x0153,
+	[0x9E] = 0x017E,
+	[0x9F] = 0x0178,
+}
+
+local BYTE_OF: { [number]: number } = {}
+for byte, point in CP1252 do
+	BYTE_OF[point] = byte
+end
+for byte = 0xA0, 0xFF do
+	BYTE_OF[byte] = byte
+end
+
+-- How many bytes a UTF-8 lead byte starts, or 0 when it starts none.
+local function utf8Length(lead: number): number
+	if lead >= 0xC2 and lead <= 0xDF then
+		return 2
+	elseif lead >= 0xE0 and lead <= 0xEF then
+		return 3
+	elseif lead >= 0xF0 and lead <= 0xF4 then
+		return 4
+	end
+	return 0
+end
+
+-- The code points of the first double-encoded sequence of `text` (as "U+00C3 U+00A9"), or nil.
+-- The sequence is flagged only when its Windows-1252 bytes are one whole valid UTF-8 character.
+local function mojibake(text: string): string?
+	local points: { number } = {}
+	for _, point in utf8.codes(text) do
+		table.insert(points, point)
+	end
+	local index = 1
+	while index <= #points do
+		local lead = points[index]
+		local length = utf8Length(lead)
+		if length > 0 and index + length - 1 <= #points then
+			local bytes: { number } = { lead }
+			local whole = true
+			for step = 1, length - 1 do
+				local byte = BYTE_OF[points[index + step]]
+				if byte == nil then
+					whole = false
+					break
+				end
+				table.insert(bytes, byte)
+			end
+			if whole then
+				local raw: { string } = {}
+				for _, byte in bytes do
+					table.insert(raw, string.char(byte))
+				end
+				if utf8.len(table.concat(raw)) == 1 then
+					local sample: { string } = {}
+					for step = 0, length - 1 do
+						table.insert(sample, string.format("U+%04X", points[index + step]))
+					end
+					return table.concat(sample, " ")
+				end
+			end
+		end
+		index += 1
+	end
+	return nil
+end
+
 local function encoding(where: string, text: string, bad: (string) -> ()): boolean
 	if utf8.len(text) == nil then
 		bad(`{where}: not valid UTF-8`)
@@ -135,8 +231,17 @@ function Written.one(code: string, where: string, text: string, options: Options
 	local function bad(message: string)
 		table.insert(out, message)
 	end
-	if encoding(where, text, bad) and code ~= "en" then
-		script(code, where, text, if options ~= nil and options.keep ~= nil then options.keep else {}, bad)
+	if encoding(where, text, bad) then
+		for _, problem in Markup.problems(where, text) do
+			bad(problem)
+		end
+		local doubled = mojibake(text)
+		if doubled ~= nil then
+			bad(`{where}: double-encoded text ({doubled})`)
+		end
+		if code ~= "en" then
+			script(code, where, text, if options ~= nil and options.keep ~= nil then options.keep else {}, bad)
+		end
 	end
 	return out
 end

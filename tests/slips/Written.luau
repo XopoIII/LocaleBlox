@@ -5,9 +5,9 @@ local Mutant = require("./Mutant")
 local MUTANTS: { Mutant.Mutant } = {
 	{
 		file = "src/Written.luau",
-		from = 'if encoding(where, text, bad) and code ~= "en" then',
-		to = "if encoding(where, text, bad) then",
-		breaks = "English is checked for encoding only",
+		from = '\t\tif code ~= "en" then\n\t\t\tscript(',
+		to = "\t\tif true then\n\t\t\tscript(",
+		breaks = "English is checked for encoding and markup, not its script",
 	},
 	{
 		file = "src/Written.luau",
@@ -68,6 +68,30 @@ local MUTANTS: { Mutant.Mutant } = {
 		from = "\t\tif point == 0xFFFD then",
 		to = "\t\tif false then",
 		breaks = "a lost glyph is found",
+	},
+	{
+		file = "src/Written.luau",
+		from = "\t\tfor _, problem in Markup.problems(where, text) do\n\t\t\tbad(problem)\n\t\tend\n",
+		to = "",
+		breaks = "rich-text tags are part of a whole string",
+	},
+	{
+		file = "src/Written.luau",
+		from = "\t\tif doubled ~= nil then",
+		to = "\t\tif false then",
+		breaks = "text encoded twice is named by its code points",
+	},
+	{
+		file = "src/Written.luau",
+		from = "\t[0x80] = 0x20AC,\n",
+		to = "",
+		breaks = "the Windows-1252 characters map back to their bytes",
+	},
+	{
+		file = "src/Written.luau",
+		from = "if utf8.len(table.concat(raw)) == 1 then",
+		to = "if true then",
+		breaks = "the bytes are not one UTF-8 character",
 	},
 	{
 		file = "src/Written.luau",

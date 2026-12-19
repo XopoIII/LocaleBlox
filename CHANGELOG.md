@@ -3,6 +3,32 @@
 Every release is listed here, newest first. The format follows Keep a Changelog, and versions follow
 semantic versioning.
 
+## 0.5.0 - 2026-12-19
+
+The lint checks more of what a translation can break, and it checks the names of the tables as
+well. The reader, the plural forms and every lookup answer what 0.4.7 did; a game that never calls
+the lint changes nothing but the version number.
+
+### Added
+
+- `Markup.problems(where, text)` and `Markup.tags(text)`, and `LocaleBlox.Markup`: the balance of
+  Roblox rich-text tags (`b`, `i`, `u`, `s`, `font`, `stroke`, `uppercase`, `smallcaps`, `mark`,
+  `br`, `a`) and the tag names a string carries. Anything else between angle brackets is text,
+  and `<br>` is void. A game's own checks can call it as `LocaleBlox.Markup`.
+- `Written`: a string with unbalanced rich-text tags is a problem, and so is text that was
+  encoded twice; the double-encoded sequence is named by its code points. English is checked for
+  encoding, markup and double encoding, not for script.
+- `Lint.tables`: a translation carries English's rich-text tags, each as often; a leading or
+  trailing space English lacks is named; a table must be named by a locale of `Locale.ALL`.
+- `Lint.plurals`: every plural form carries English's rich-text tags.
+- `Lint.names`: a name table must be named by a locale of `Locale.ALL`.
+- `Lint.tables(locales, { identical = true })` names every translation identical to its English;
+  off by default, because words such as "OK" are deliberately the same.
+
+### Changed
+
+- The Chinese table rules live in `src/Chinese.luau`, so `Lint` stays under the 300-line cap.
+
 ## 0.4.7 - 2026-12-14
 
 A maintenance release. The package holds the same files of `src/` as 0.4.5: a game that moves to

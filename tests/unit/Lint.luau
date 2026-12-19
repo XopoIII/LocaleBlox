@@ -53,6 +53,49 @@ Spec.test("placeholders must match English in number, kind and order", function(
 	Spec.equal(Lint.tables({ en = { a = "%d%%" }, ru = { a = "%d %%" } }), {}, "an escaped percent is not one")
 end)
 
+Spec.test("rich-text tags must match English in name and count", function()
+	Spec.equal(
+		Lint.tables({
+			en = { a = "<b>Feed</b>", b = "<b><i>x</i></b>", c = "one<br>two" },
+			ru = { a = "<b>RU</b>", b = "<i>RU</i>", c = "RU<br>RU" },
+		}),
+		{ "ru.b: rich-text tags [i] are not English's [b,i]" }
+	)
+	Spec.equal(Lint.tables({ en = { a = "<b>one</b> <b>two</b>" }, ru = { a = "<b>RU</b>" } }), {
+		"ru.a: rich-text tags [b] are not English's [b,b]",
+	})
+	Spec.equal(Lint.tables({ en = { a = "Feed" }, ru = { a = "RU<b>x</b>" } }), {
+		"ru.a: rich-text tags [b] are not English's []",
+	})
+	Spec.equal(Lint.tables({ en = { a = "1 < 2" }, ru = { a = "RU < 2" } }), {}, "prose is not markup")
+end)
+
+Spec.test("a leading or trailing space English lacks is named", function()
+	Spec.equal(Lint.tables({ en = { a = "Feed", b = "Feed " }, ru = { a = " RU", b = "RU " } }), {
+		"ru.a: leading or trailing space",
+	})
+	Spec.equal(Lint.tables({ en = { a = "Feed" }, ru = { a = "RU " } }), { "ru.a: leading or trailing space" })
+	Spec.equal(Lint.tables({ en = { a = "Feed" }, ru = { a = "RU" } }), {})
+end)
+
+Spec.test("a table must be named by a locale of Locale.ALL", function()
+	Spec.equal(Lint.tables({ en = { a = "A" }, sp = { a = "SP" } }), { "sp: not a locale of Locale.ALL" })
+	Spec.equal(Lint.tables({ en = { a = "A" }, ru = { a = "RU" } }), {})
+	Spec.equal(Lint.names({ sp = { Goldbun = "SP" } }, { "Goldbun" }), { "names/sp: not a locale of Locale.ALL" })
+	Spec.equal(Lint.names({ ru = { Goldbun = "RU name" } }, { "Goldbun" }), {})
+end)
+
+Spec.test("identical translations are named only when asked", function()
+	local given = { en = { a = "OK", b = "Feed" }, ru = { a = "OK", b = "RU" } }
+	Spec.equal(Lint.tables(given), {})
+	Spec.equal(Lint.tables(given, { identical = true }), { "ru.a: identical to English (untranslated?)" })
+	Spec.equal(Lint.tables(given, { identical = false }), {})
+	Spec.equal(Lint.tables({ en = { a = "" }, ru = { a = "" } }, { identical = true }), {
+		"en.a: empty string",
+		"ru.a: empty string",
+	})
+end)
+
 Spec.test("an empty string is a problem in any table", function()
 	Spec.equal(Lint.tables({ en = { a = "", b = "B" }, ru = { a = "RU", b = "" } }), {
 		"en.a: empty string",
@@ -120,6 +163,16 @@ Spec.test("plural forms are held to English's key, placeholders and categories",
 			"ru.ants.several: not a plural category",
 			"ru.bees: counted key is not in English",
 		}
+	)
+end)
+
+Spec.test("plural forms carry English's rich-text tags", function()
+	Spec.equal(
+		Lint.plurals({ ants = "<b>%d</b> ants" }, {
+			en = { ants = { one = "<b>%d</b> ant", other = "<b>%d</b> ants" } },
+			ru = { ants = { one = "<b>%d</b> a", few = "<b>%d</b> b", many = "%d c" } },
+		}),
+		{ "ru.ants.many: rich-text tags are not English's" }
 	)
 end)
 

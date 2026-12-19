@@ -116,14 +116,19 @@ local _specifiers: { string } = LocaleBlox.Parse.specifiers("%d / %d")
 local _specifier: string = LocaleBlox.Parse.SPECIFIER
 local _opened: string? = LocaleBlox.Parse.opens("local en = {")
 local sources: { LocaleBlox.Source } = { { path = "src/client/Hud.luau", text = 'text.get("feed")' } }
+local lintOptions: LocaleBlox.LintOptions = { identical = true }
+local _tagNames: { string } = LocaleBlox.Markup.tags("<b>feed</b>")
+local _tagProblems: { string } = LocaleBlox.Markup.problems("en.feed", "<b>feed</b>")
 local problems: { string } = {}
 for _, found in
 	{
 		LocaleBlox.Lint.tables(parsed),
+		LocaleBlox.Lint.tables(parsed, lintOptions),
 		LocaleBlox.Lint.plurals(en, plurals),
 		LocaleBlox.Lint.names(pets, { "Goldbun" }, tables, { "ru" }, "petnames"),
 		LocaleBlox.Written.check(parsed, { keep = { "MAX" } }),
 		LocaleBlox.Written.one("ru", "ru.feed", "Feed"),
+		LocaleBlox.Markup.problems("en.feed", "<b>feed</b>"),
 		LocaleBlox.Usage.check(en, sources, { data = { "food", "zone" } }),
 		-- and on the tables a game requires, as its spec does in Roblox
 		LocaleBlox.Lint.tables(tables),
